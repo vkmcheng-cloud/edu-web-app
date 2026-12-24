@@ -1,0 +1,149 @@
+/* ==========================================================
+   COLOR VARIABLES
+   Storing colors in :root makes the blue/white theme easy to
+   reuse and change in one place.
+   ========================================================== */
+:root {
+  --bg-page: #f0f6ff; /* Soft ice-blue page background */
+  --bg-card: #ffffff; /* Clean white card surface */
+  --primary: #15803d; /* Main action blue */
+  --primary-hover: #1d4ed8; /* Darker blue when hovering the button */
+  --primary-soft: #e0edff; /* Light blue tint for the takeaway box */
+  --text-dark: #1e293b; /* Dark slate for readable headings and body */
+  --text-muted: #475569; /* Softer gray-blue for intro text */
+  --border-light: #dbeafe; /* Subtle blue-tinted border */
+}
+
+/* ==========================================================
+   BASIC RESET
+   border-box makes width and padding calculations predictable.
+   ========================================================== */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ==========================================================
+   PAGE LAYOUT
+   Flexbox centers the card horizontally and vertically on
+   the screen with comfortable breathing room.
+   ========================================================== */
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+  color: var(--text-dark);
+  background-color: var(--bg-page);
+  min-height: 100vh; /* Fill at least the full browser height */
+  display: flex;
+  justify-content: center; /* Center left-to-right */
+  align-items: center; /* Center top-to-bottom */
+  padding: 1.5rem; /* Prevent the card from touching small screens */
+}
+
+/* ==========================================================
+   CENTERED CARD
+   Gives the learning hub a modern, elevated white container.
+   ========================================================== */
+.card {
+  background-color: var(--bg-card);
+  width: 100%;
+  max-width: 560px; /* Keeps lines at a comfortable reading width */
+  padding: 2.5rem;
+  border-radius: 16px;
+  border: 1px solid var(--border-light);
+  box-shadow: 0 12px 30px rgba(37, 99, 235, 0.1);
+}
+
+/* Header spacing and subtle bottom divider */
+.card-header {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--border-light);
+}
+
+/* Main title typography */
+.card-header h1 {
+  font-size: 1.75rem;
+  line-height: 1.25;
+  color: var(--primary-hover);
+}
+
+/* Introductory paragraph styling */
+.intro {
+  color: var(--text-muted);
+  font-size: 1.05rem;
+  margin-bottom: 1.75rem;
+}
+
+/* ==========================================================
+   INTERACTIVE BUTTON
+   Clean blue button with smooth hover and keyboard focus.
+   ========================================================== */
+.btn {
+  display: inline-block;
+  padding: 0.75rem 1.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: var(--primary);
+  border: none;
+  border-radius: 10px;
+  cursor: pointer; /* Shows a hand icon on hover */
+  transition: background-color 0.2s ease, transform 0.1s ease;
+}
+
+/* Darken the button when the user hovers over it */
+.btn:hover {
+  background-color: var(--primary-hover);
+}
+
+/* Slight press effect while clicking */
+.btn:active {
+  transform: scale(0.98);
+}
+
+/* Clear outline for users navigating with the Tab key */
+.btn:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   KEY TAKEAWAY BOX
+   Appears below the button as a highlighted tip panel.
+   ========================================================== */
+.takeaway-box {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.5rem;
+  background-color: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+}
+
+.takeaway-box h2 {
+  font-size: 1rem;
+  color: var(--primary-hover);
+  margin-bottom: 0.4rem;
+}
+
+.takeaway-box p {
+  font-size: 0.98rem;
+  color: var(--text-dark);
+}
+
+/* Utility class toggled by JavaScript to hide or show elements */
+.hidden {
+  display: none;
+}
+
+/* Slightly tighter padding on narrow mobile screens */
+@media (max-width: 480px) {
+  .card {
+    padding: 1.75rem;
+  }
+
+  .card-header h1 {
+    font-size: 1.45rem;
+  }
+}

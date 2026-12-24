@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!-- Declares this document as modern HTML5 so browsers render it correctly -->
+<html lang="en">
+  <head>
+    <!-- Sets character encoding so all standard text and symbols display properly -->
+    <meta charset="UTF-8" />
+
+    <!-- Ensures the page scales nicely on phones, tablets, and desktops -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- The title shown in the browser tab -->
+    <title>How Things Work: Interactive Learning Hub</title>
+
+    <!-- Connects this HTML file to our external CSS stylesheet -->
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+
+  <body>
+    <!-- <main> holds the primary content of the page -->
+    <!-- class="card" lets us style this container as a centered card in styles.css -->
+    <main class="card">
+      <!-- Clean header section containing the page title -->
+      <header class="card-header">
+        <h1>How Things Work: Interactive Learning Hub</h1>
+      </header>
+
+      <!-- Short introductory paragraph explaining the page -->
+      <p class="intro">
+        Ever wondered how everyday systems turn simple rules into complex
+        results? Break big ideas into small, visible steps—and click the button
+        below to uncover your first key takeaway.
+      </p>
+
+      <!-- Interactive button that triggers the JavaScript toggle -->
+      <!-- id="toggle-btn" lets script.js find and listen for clicks on this button -->
+      <!-- type="button" makes it clear this is a clickable control, not a form submit -->
+      <!-- aria-expanded and aria-controls help screen readers understand the toggle -->
+      <button
+        id="toggle-btn"
+        class="btn"
+        type="button"
+        aria-expanded="false"
+        aria-controls="takeaway-box"
+      >
+        Show Key Takeaway
+      </button>
+
+      <!-- Hidden tip box revealed when the user clicks the button -->
+      <!-- id="takeaway-box" lets script.js target this specific box -->
+      <!-- class="hidden" hides the box on initial load (defined in styles.css) -->
+      <div id="takeaway-box" class="takeaway-box hidden">
+        <h2>Key Takeaway</h2>
+        <p>
+          Every complex machine or program is just a collection of simple parts
+          working together. When you learn how one small piece behaves, the
+          whole system becomes much easier to understand.
+        </p>
+      </div>
+    </main>
+
+    <!-- Connects this HTML file to our external JavaScript file -->
+    <!-- Placed at the end of <body> so the HTML elements load before JS runs -->
+    <script src="script.js"></script>
+  </body>
+</html>
