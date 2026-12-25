@@ -270,3 +270,54 @@ body {
   font-weight: 600;
   color: var(--text-dark);
 }
+
+/* ==========================================================
+   LESSON SELECTOR BAR (PILL TABS)
+   Lets the user switch between lessons using one shared card.
+   ========================================================== */
+.hub-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.35rem;
+}
+
+.lesson-tabs {
+  display: flex;
+  flex-wrap: wrap; /* Wraps tabs neatly on narrow screens */
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* Inactive pill tab button */
+.lesson-tab {
+  padding: 0.45rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--primary);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 999px; /* Fully rounded pill shape */
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.lesson-tab:hover {
+  background-color: #dcfce7;
+  border-color: var(--primary);
+}
+
+.lesson-tab:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+/* Active pill tab highlighted with our existing green theme variable */
+.lesson-tab.active {
+  color: #ffffff;
+  background-color: var(--primary);
+  border-color: var(--primary);
+}

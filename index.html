@@ -19,17 +19,22 @@
     <!-- <main> holds the primary content of the page -->
     <!-- class="card" lets us style this container as a centered card in styles.css -->
     <main class="card">
-      <!-- Clean header section containing the page title -->
+      <!-- Clean header section: fixed hub label + dynamic lesson title -->
       <header class="card-header">
-        <h1>How Things Work: Interactive Learning Hub</h1>
+        <p class="hub-label">How Things Work: Interactive Learning Hub</p>
+        <!-- script.js updates this heading whenever the user switches lessons -->
+        <h1 id="lesson-title">Lesson 1: Web Basics</h1>
       </header>
 
-      <!-- Short introductory paragraph explaining the page -->
-      <p class="intro">
-        Ever wondered how everyday systems turn simple rules into complex
-        results? Break big ideas into small, visible steps—and click the button
-        below to uncover your first key takeaway.
-      </p>
+      <!-- Lesson selector bar: script.js creates one pill button per lesson here -->
+      <nav
+        id="lesson-tabs"
+        class="lesson-tabs"
+        aria-label="Choose a lesson"
+      ></nav>
+
+      <!-- Short introductory paragraph (updated dynamically by script.js) -->
+      <p id="lesson-intro" class="intro"></p>
 
       <!-- Interactive button that triggers the JavaScript toggle -->
       <!-- id="toggle-btn" lets script.js find and listen for clicks on this button -->
@@ -50,19 +55,16 @@
       <!-- class="hidden" hides the box on initial load (defined in styles.css) -->
       <div id="takeaway-box" class="takeaway-box hidden">
         <h2>Key Takeaway</h2>
-        <p>
-          Every complex machine or program is just a collection of simple parts
-          working together. When you learn how one small piece behaves, the
-          whole system becomes much easier to understand.
-        </p>
+        <!-- script.js updates this paragraph for each lesson -->
+        <p id="takeaway-text"></p>
       </div>
 
       <!-- Interactive 3-question mini-quiz section below the Key Takeaway box -->
       <section class="quiz-section" aria-labelledby="quiz-heading">
         <h2 id="quiz-heading">Quick Check: Mini-Quiz</h2>
         <p class="quiz-intro">
-          Pick one answer for each question to test how HTML, CSS, and
-          JavaScript work together.
+          Pick one answer for each question to test what you learned in this
+          lesson.
         </p>
 
         <!-- Empty container where script.js will build and insert the questions -->
