@@ -11,3 +11,6 @@ Thumbs.db
 
 # Word documents (keep only the web app source files in this repo)
 *.docx
+
+# Node.js installed packages (can be restored anytime with npm install)
+node_modules/

@@ -125,40 +125,52 @@ const quizResults = document.getElementById("quiz-results");
 // Keeps track of which lesson is currently on screen (0 = first lesson).
 let currentLessonIndex = 0;
 
-// Name of the key we use inside the browser's localStorage.
-// Think of localStorage like a tiny notebook that lives inside the user's
-// browser and remembers data even after closing or refreshing the tab.
-const STORAGE_KEY = "learningHubBestScores";
+// Stores the best scores fetched from our Express backend (/api/progress).
+// Example object: { "web-basics": 3, "batteries": 2 }
+let bestScores = {};
 
-// Reads saved best scores from localStorage when the page loads.
-// IMPORTANT: localStorage can ONLY store plain strings (text).
-// JSON.parse() converts that saved JSON text back into a real JavaScript
-// object so we can look up scores like: bestScores["web-basics"] -> 3.
-function loadProgress() {
+// API endpoint URL hosted by server.js on the same origin (localhost:3000).
+const PROGRESS_API_URL = "/api/progress";
+
+// Fetches saved best scores from the server using HTTP GET.
+// "async/await" lets us wait cleanly for the network response without freezing the page.
+async function loadProgress() {
   try {
-    const savedText = localStorage.getItem(STORAGE_KEY);
-    // If nothing has been saved yet, getItem() returns null, so return {}.
-    return savedText ? JSON.parse(savedText) : {};
+    const response = await fetch(PROGRESS_API_URL);
+    if (!response.ok) {
+      throw new Error(`Server returned status ${response.status}`);
+    }
+
+    // response.json() parses the JSON text from the server into a JS object.
+    bestScores = await response.json();
+    updateLessonTabLabels();
   } catch (error) {
-    // If storage is blocked or data is corrupted, safely fall back to empty.
-    return {};
+    console.error("Could not load saved progress from server:", error);
   }
 }
 
-// Writes the bestScores object into localStorage.
-// JSON.stringify() converts our JavaScript object into a JSON text string
-// (for example: '{"web-basics":3,"batteries":2}') so localStorage can store it.
-function saveProgress(scores) {
+// Sends a lesson's score to the server using HTTP POST.
+// The server saves it to progress.json if it beats the existing best score
+// and responds with the updated progress object.
+async function saveScore(lessonId, score) {
   try {
-    const textToSave = JSON.stringify(scores);
-    localStorage.setItem(STORAGE_KEY, textToSave);
+    const response = await fetch(PROGRESS_API_URL, {
+      method: "POST",
+      // Tell Express we are sending JSON data in the request body.
+      headers: { "Content-Type": "application/json" },
+      // JSON.stringify() converts our JS object into JSON text for transport.
+      body: JSON.stringify({ lessonId, score }),
+    });
+    if (!response.ok) {
+      throw new Error(`Server returned status ${response.status}`);
+    }
+
+    bestScores = await response.json();
+    updateLessonTabLabels();
   } catch (error) {
-    // Ignore storage errors (for example, strict privacy modes).
+    console.error("Could not save progress to server:", error);
   }
 }
-
-// Load any previously saved scores right when the script starts.
-let bestScores = loadProgress();
 
 // ==========================================================
 // 3. HELPER FUNCTIONS
@@ -317,7 +329,7 @@ lessons.forEach(function (lesson, index) {
   lessonTabs.appendChild(button);
 });
 
-// Display any best-score badges loaded from localStorage right away.
+// Display lesson tab labels (badges will appear once loadProgress() finishes).
 updateLessonTabLabels();
 
 // ==========================================================
@@ -338,7 +350,7 @@ toggleButton.addEventListener("click", function () {
 });
 
 // Grade the active lesson's quiz when the user clicks "Check Answers".
-checkButton.addEventListener("click", function () {
+checkButton.addEventListener("click", async function () {
   const currentQuiz = lessons[currentLessonIndex].quiz;
   let score = 0; // Start counting correct answers from zero
 
@@ -388,38 +400,39 @@ checkButton.addEventListener("click", function () {
   quizResults.textContent = `You scored ${score} out of ${currentQuiz.length}`;
   quizResults.classList.remove("hidden");
 
-  // Save this score to localStorage ONLY if it beats the saved best score
+  // Ask the server to save this score if it beats the saved best score
   // (or if this lesson has never been scored before).
   const currentLesson = lessons[currentLessonIndex];
   const previousBest = bestScores[currentLesson.id];
 
   if (previousBest === undefined || score > previousBest) {
-    bestScores[currentLesson.id] = score;
-    saveProgress(bestScores); // Convert to JSON text and write to localStorage
-    updateLessonTabLabels(); // Refresh the badge shown on the lesson tab
+    await saveScore(currentLesson.id, score);
   }
 });
 
 // Clear the active lesson's quiz when the user clicks "Reset Quiz".
 resetButton.addEventListener("click", resetQuiz);
 
-// Wipe all saved best scores from localStorage when clicking "Reset All Progress".
-clearProgressButton.addEventListener("click", function () {
+// Wipe all saved best scores on the server when clicking "Reset All Progress".
+clearProgressButton.addEventListener("click", async function () {
   try {
-    // removeItem() deletes our saved key from the browser's localStorage.
-    localStorage.removeItem(STORAGE_KEY);
-  } catch (error) {
-    // Ignore storage errors if localStorage is unavailable.
-  }
+    // HTTP DELETE asks server.js to reset progress.json back to {}.
+    const response = await fetch(PROGRESS_API_URL, { method: "DELETE" });
+    if (!response.ok) {
+      throw new Error(`Server returned status ${response.status}`);
+    }
 
-  // Clear our in-memory object so the screen updates immediately.
-  bestScores = {};
-  updateLessonTabLabels();
-  resetQuiz();
+    bestScores = await response.json();
+    updateLessonTabLabels();
+    resetQuiz();
+  } catch (error) {
+    console.error("Could not reset progress on server:", error);
+  }
 });
 
 // ==========================================================
 // 6. INITIAL LOAD
-//    Show Lesson 1 as soon as the page finishes loading.
+//    Show Lesson 1 and fetch any saved best scores from the server.
 // ==========================================================
 loadLesson(0);
+loadProgress();
