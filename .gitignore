@@ -14,3 +14,7 @@ Thumbs.db
 
 # Node.js installed packages (can be restored anytime with npm install)
 node_modules/
+
+# Local quiz progress data files (keep personal/test data out of Git)
+progress.db
+progress.json
