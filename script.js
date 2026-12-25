@@ -119,10 +119,46 @@ const takeawayBox = document.getElementById("takeaway-box");
 const quizContainer = document.getElementById("quiz-container");
 const checkButton = document.getElementById("check-btn");
 const resetButton = document.getElementById("reset-btn");
+const clearProgressButton = document.getElementById("clear-progress-btn");
 const quizResults = document.getElementById("quiz-results");
 
 // Keeps track of which lesson is currently on screen (0 = first lesson).
 let currentLessonIndex = 0;
+
+// Name of the key we use inside the browser's localStorage.
+// Think of localStorage like a tiny notebook that lives inside the user's
+// browser and remembers data even after closing or refreshing the tab.
+const STORAGE_KEY = "learningHubBestScores";
+
+// Reads saved best scores from localStorage when the page loads.
+// IMPORTANT: localStorage can ONLY store plain strings (text).
+// JSON.parse() converts that saved JSON text back into a real JavaScript
+// object so we can look up scores like: bestScores["web-basics"] -> 3.
+function loadProgress() {
+  try {
+    const savedText = localStorage.getItem(STORAGE_KEY);
+    // If nothing has been saved yet, getItem() returns null, so return {}.
+    return savedText ? JSON.parse(savedText) : {};
+  } catch (error) {
+    // If storage is blocked or data is corrupted, safely fall back to empty.
+    return {};
+  }
+}
+
+// Writes the bestScores object into localStorage.
+// JSON.stringify() converts our JavaScript object into a JSON text string
+// (for example: '{"web-basics":3,"batteries":2}') so localStorage can store it.
+function saveProgress(scores) {
+  try {
+    const textToSave = JSON.stringify(scores);
+    localStorage.setItem(STORAGE_KEY, textToSave);
+  } catch (error) {
+    // Ignore storage errors (for example, strict privacy modes).
+  }
+}
+
+// Load any previously saved scores right when the script starts.
+let bestScores = loadProgress();
 
 // ==========================================================
 // 3. HELPER FUNCTIONS
@@ -239,6 +275,30 @@ function loadLesson(index) {
   resetQuiz();
 }
 
+// Updates each lesson tab's label and appends its saved best score badge.
+function updateLessonTabLabels() {
+  const tabButtons = lessonTabs.querySelectorAll(".lesson-tab");
+
+  tabButtons.forEach(function (button, tabIndex) {
+    const lesson = lessons[tabIndex];
+    const best = bestScores[lesson.id];
+
+    // Start with the clean lesson title text.
+    button.textContent = lesson.title;
+
+    // Show a badge if the user has a saved score for this lesson (even 0).
+    if (typeof best === "number") {
+      const badge = document.createElement("span");
+      badge.className = "tab-score";
+      const total = lesson.quiz.length;
+
+      // Add a checkmark when the user earned a perfect score on the lesson.
+      badge.textContent = best === total ? `✓ ${best}/${total}` : `${best}/${total}`;
+      button.appendChild(badge);
+    }
+  });
+}
+
 // ==========================================================
 // 4. BUILD LESSON TABS FROM DATA
 //    Adding a new object to `lessons` automatically adds a tab!
@@ -256,6 +316,9 @@ lessons.forEach(function (lesson, index) {
 
   lessonTabs.appendChild(button);
 });
+
+// Display any best-score badges loaded from localStorage right away.
+updateLessonTabLabels();
 
 // ==========================================================
 // 5. INTERACTIVE BUTTON LISTENERS
@@ -324,10 +387,36 @@ checkButton.addEventListener("click", function () {
   // Show the final score message in the results area.
   quizResults.textContent = `You scored ${score} out of ${currentQuiz.length}`;
   quizResults.classList.remove("hidden");
+
+  // Save this score to localStorage ONLY if it beats the saved best score
+  // (or if this lesson has never been scored before).
+  const currentLesson = lessons[currentLessonIndex];
+  const previousBest = bestScores[currentLesson.id];
+
+  if (previousBest === undefined || score > previousBest) {
+    bestScores[currentLesson.id] = score;
+    saveProgress(bestScores); // Convert to JSON text and write to localStorage
+    updateLessonTabLabels(); // Refresh the badge shown on the lesson tab
+  }
 });
 
 // Clear the active lesson's quiz when the user clicks "Reset Quiz".
 resetButton.addEventListener("click", resetQuiz);
+
+// Wipe all saved best scores from localStorage when clicking "Reset All Progress".
+clearProgressButton.addEventListener("click", function () {
+  try {
+    // removeItem() deletes our saved key from the browser's localStorage.
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    // Ignore storage errors if localStorage is unavailable.
+  }
+
+  // Clear our in-memory object so the screen updates immediately.
+  bestScores = {};
+  updateLessonTabLabels();
+  resetQuiz();
+});
 
 // ==========================================================
 // 6. INITIAL LOAD
