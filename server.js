@@ -81,46 +81,68 @@ function getProgressObject() {
   return progress;
 }
 
+// Allowed list (allowlist) of lesson IDs that exist in our app.
+// Checking against this list stops bad or made-up IDs from ever reaching SQLite.
+const VALID_LESSON_IDS = ["web-basics", "batteries", "gps"];
+
 // ==========================================================
 // API ENDPOINTS (identical contract to before!)
 // ==========================================================
 
 // GET /api/progress -> returns all saved best scores as JSON.
 app.get("/api/progress", function (req, res) {
-  res.json(getProgressObject());
+  // try/catch keeps the server alive if SQLite throws an unexpected error.
+  try {
+    res.json(getProgressObject());
+  } catch (error) {
+    console.error("Failed to read progress from database:", error);
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
 // POST /api/progress -> accepts { "lessonId": "...", "score": 3 }.
-// Inserts or updates the row ONLY if the new score beats the existing best_score,
-// then returns the updated progress object.
+// Validates the input first, then inserts or updates the row ONLY if the
+// new score beats the existing best_score, and returns the updated object.
 app.post("/api/progress", function (req, res) {
   const { lessonId, score } = req.body || {};
 
-  // Validate input so bad requests return a clear 400 error.
-  if (
-    typeof lessonId !== "string" ||
-    lessonId.trim() === "" ||
-    lessonId === "__proto__" ||
-    lessonId === "constructor" ||
-    lessonId === "prototype" ||
-    !Number.isInteger(score) ||
-    score < 0
-  ) {
-    return res.status(400).json({
-      error: "Please send a valid lessonId (string) and score (integer >= 0).",
-    });
+  // Check 1: lessonId must be a real string AND one of our 3 allowed lessons.
+  // Checking this allowlist also blocks tricks like "__proto__" or typos.
+  // Returning 400 (Bad Request) stops immediately before touching the database.
+  if (typeof lessonId !== "string" || !VALID_LESSON_IDS.includes(lessonId)) {
+    return res.status(400).json({ error: "Invalid lessonId" });
   }
 
-  // Run the upsert query: "?" #1 gets lessonId, "?" #2 gets score.
-  saveBestScoreStmt.run(lessonId, score);
+  // Check 2: score must be a whole number (rejects strings, decimals, NaN)
+  // within the valid quiz range of 0 through 3 inclusive.
+  if (!Number.isInteger(score) || score < 0 || score > 3) {
+    return res
+      .status(400)
+      .json({ error: "Score must be an integer between 0 and 3" });
+  }
 
-  res.json(getProgressObject());
+  // Wrap database read/write inside try/catch so errors return HTTP 500
+  // instead of crashing our Express server.
+  try {
+    // Run the upsert query: "?" #1 gets lessonId, "?" #2 gets score.
+    saveBestScoreStmt.run(lessonId, score);
+    res.json(getProgressObject());
+  } catch (error) {
+    console.error("Failed to save progress to database:", error);
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
 // DELETE /api/progress -> deletes all rows from the progress table and returns {}.
 app.delete("/api/progress", function (req, res) {
-  clearAllScoresStmt.run();
-  res.json({});
+  // Wrap the delete inside try/catch so unexpected database failures return 500.
+  try {
+    clearAllScoresStmt.run();
+    res.json({});
+  } catch (error) {
+    console.error("Failed to clear progress from database:", error);
+    res.status(500).json({ error: "Database error" });
+  }
 });
 
 // ==========================================================
