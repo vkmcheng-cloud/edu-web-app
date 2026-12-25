@@ -68,10 +68,18 @@
         <!-- Empty container where script.js will build and insert the questions -->
         <div id="quiz-container"></div>
 
-        <!-- Button that checks the user's answers and displays the score -->
-        <button id="check-btn" class="btn" type="button">
-          Check Answers
-        </button>
+        <!-- Action buttons sit side-by-side: check answers or reset the quiz -->
+        <div class="quiz-actions">
+          <!-- Button that checks the user's answers and displays the score -->
+          <button id="check-btn" class="btn" type="button">
+            Check Answers
+          </button>
+
+          <!-- Button that clears selections, highlights, and score to retake the quiz -->
+          <button id="reset-btn" class="btn btn-secondary" type="button">
+            Reset Quiz
+          </button>
+        </div>
 
         <!-- Hidden results box revealed after clicking "Check Answers" -->
         <!-- aria-live="polite" tells screen readers to announce the new score -->

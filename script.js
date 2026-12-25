@@ -57,6 +57,7 @@ const quizQuestions = [
 // 2. Grab references to the quiz HTML elements using their IDs.
 const quizContainer = document.getElementById("quiz-container");
 const checkButton = document.getElementById("check-btn");
+const resetButton = document.getElementById("reset-btn");
 const quizResults = document.getElementById("quiz-results");
 
 // 3. Build the quiz HTML from our quizQuestions array.
@@ -151,4 +152,34 @@ checkButton.addEventListener("click", function () {
   // 5. Show the final score message in the results area.
   quizResults.textContent = `You scored ${score} out of ${quizQuestions.length}`;
   quizResults.classList.remove("hidden");
+});
+
+// 6. Listen for clicks on the "Reset Quiz" button.
+resetButton.addEventListener("click", function () {
+  // Go through every question and reset its inputs, highlights, and feedback.
+  quizQuestions.forEach(function (item, questionIndex) {
+    const fieldset = document.getElementById(`question-${questionIndex}`);
+    const radios = fieldset.querySelectorAll('input[type="radio"]');
+    const optionLabels = fieldset.querySelectorAll(".quiz-option");
+    const feedback = fieldset.querySelector(".quiz-feedback");
+
+    // Uncheck every radio button so no answer is selected.
+    radios.forEach(function (radio) {
+      radio.checked = false;
+    });
+
+    // Remove the green/red highlight classes from every answer option.
+    optionLabels.forEach(function (label) {
+      label.classList.remove("correct", "incorrect");
+    });
+
+    // Clear and hide the short feedback message below the question.
+    feedback.textContent = "";
+    feedback.classList.remove("correct", "incorrect");
+    feedback.classList.add("hidden");
+  });
+
+  // Clear and hide the final score banner so the user starts fresh.
+  quizResults.textContent = "";
+  quizResults.classList.add("hidden");
 });

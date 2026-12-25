@@ -1,0 +1,13 @@
+# Ignore temporary OS and editor files so they don't clutter Git history
+
+# Windows folder thumbnail cache
+Thumbs.db
+
+# macOS folder metadata file
+.DS_Store
+
+# Microsoft Office temporary lock files (created while a file is open)
+~$*
+
+# Word documents (keep only the web app source files in this repo)
+*.docx
