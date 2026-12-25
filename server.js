@@ -9,7 +9,9 @@ const path = require("path"); // Built-in Node module for safe file paths
 const Database = require("better-sqlite3"); // Fast, synchronous SQLite library
 
 const app = express();
-const PORT = 3000;
+// Use the port assigned by a cloud host (process.env.PORT),
+// or fall back to 3000 when running locally on your computer.
+const PORT = process.env.PORT || 3000;
 
 // Middleware: automatically parses incoming JSON bodies into req.body.
 app.use(express.json());
