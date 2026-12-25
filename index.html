@@ -56,6 +56,27 @@
           whole system becomes much easier to understand.
         </p>
       </div>
+
+      <!-- Interactive 3-question mini-quiz section below the Key Takeaway box -->
+      <section class="quiz-section" aria-labelledby="quiz-heading">
+        <h2 id="quiz-heading">Quick Check: Mini-Quiz</h2>
+        <p class="quiz-intro">
+          Pick one answer for each question to test how HTML, CSS, and
+          JavaScript work together.
+        </p>
+
+        <!-- Empty container where script.js will build and insert the questions -->
+        <div id="quiz-container"></div>
+
+        <!-- Button that checks the user's answers and displays the score -->
+        <button id="check-btn" class="btn" type="button">
+          Check Answers
+        </button>
+
+        <!-- Hidden results box revealed after clicking "Check Answers" -->
+        <!-- aria-live="polite" tells screen readers to announce the new score -->
+        <p id="quiz-results" class="quiz-results hidden" aria-live="polite"></p>
+      </section>
     </main>
 
     <!-- Connects this HTML file to our external JavaScript file -->

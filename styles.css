@@ -147,3 +147,106 @@ body {
     font-size: 1.45rem;
   }
 }
+
+/* ==========================================================
+   MINI-QUIZ SECTION
+   Matches the card layout and reuses the existing CSS variables.
+   ========================================================== */
+.quiz-section {
+  margin-top: 2rem;
+  padding-top: 1.75rem;
+  border-top: 2px solid var(--border-light);
+}
+
+.quiz-section h2 {
+  font-size: 1.25rem;
+  color: var(--primary);
+  margin-bottom: 0.35rem;
+}
+
+.quiz-intro {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+/* Each question sits in its own lightly bordered box */
+.quiz-question {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+/* Question text styling */
+.quiz-question legend {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  padding: 0 0.35rem;
+}
+
+/* Clickable answer row containing a radio button and label text */
+.quiz-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  color: var(--text-dark);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.quiz-option:hover {
+  background-color: var(--bg-page);
+}
+
+/* Match the radio button dot to our theme's primary green */
+.quiz-option input[type="radio"] {
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+/* Highlight classes added by script.js when checking answers */
+.quiz-option.correct {
+  background-color: #dcfce7;
+  border-color: var(--primary);
+  color: #14532d;
+}
+
+.quiz-option.incorrect {
+  background-color: #fee2e2;
+  border-color: #dc2626;
+  color: #7f1d1d;
+}
+
+/* Short feedback line shown beneath each question after checking */
+.quiz-feedback {
+  margin-top: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.quiz-feedback.correct {
+  color: var(--primary);
+}
+
+.quiz-feedback.incorrect {
+  color: #dc2626;
+}
+
+/* Final score banner shown below the "Check Answers" button */
+.quiz-results {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.2rem;
+  background-color: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  border-radius: 8px;
+  font-weight: 600;
+  color: var(--text-dark);
+}
